@@ -1,21 +1,31 @@
-// import { openai } from "./config.js";
+import {retrieveSimilarDocs} from "./retrieveSimilarDocs.js"
+import {getRagPrompt, combineDocuments} from "./utils.js"
+import {ANSWERING_MODEL} from "./constants.js"
+import {openai} from "./config.js"
 
-// const content = "Gustavo Sanchez is a great AI software engineer"
+const query = "In 1843, what was the key milestone in computing?"
 
-// async function main() {
-//     const embedding = await openai.embeddings.create({
-//         model: "text-embedding-3-small",
-//         input: content
-//     })
+async function main(query){
+  //retrieve docs that contain content relevant to the query
+  const retrievedDocs = await retrieveSimilarDocs(query)
+  console.log(retrievedDocs)
 
-//     console.log(embedding.data[0].embedding)
-// } 
+  //create a prompt including context docs to send to the model
 
-import {ingestDocuments} from "./upsertDocuments.js"
+  const contextString = combineDocuments(retrievedDocs);
 
-async function main(){
-  await ingestDocuments()
+  //create a prompt including context docs to send to the model
+  const prompt = getRagPrompt(contextString, query)
+
+  // send prompt to model to generate response
+  const response = await openai.responses.create({
+    model: ANSWERING_MODEL,
+    input: prompt
+  });
+
+  console.log(response.output_text);
+
+
 }
 
-
-main()
+main(query)

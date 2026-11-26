@@ -1,12 +1,11 @@
-import {openai} from "./config.js"
-import {supabase} from "./config.js"
+import {openai, supabase} from "./config.js"
+import {EMBEDDING_MODEL_NAME} from "./constants.js"
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
 // --- Configuration ---
 const SOURCE_DOCUMENTS_DIR = 'docs';
-const EMBEDDING_MODEL_NAME = 'text-embedding-3-small'; 
 const SUPABASE_TABLE_NAME = 'documents'; // Table created in Supabase
 const CLEAR_SUPABASE_TABLE_CONTENTS = true;
 
@@ -104,21 +103,21 @@ export async function ingestDocuments() {
 
 
     // 5. Store all collected documents in Supabase
-    console.log(
-      `Uploading ${allDocumentsToInsert.length} documents to Supabase table '${SUPABASE_TABLE_NAME}'...`
-    );
-    const { error: insertError } = await supabase
-      .from(SUPABASE_TABLE_NAME)
-      .insert(allDocumentsToInsert); // Insert all collected documents
+    // console.log(
+    //   `Uploading ${allDocumentsToInsert.length} documents to Supabase table '${SUPABASE_TABLE_NAME}'...`
+    // );
+    // const { error: insertError } = await supabase
+    //   .from(SUPABASE_TABLE_NAME)
+    //   .insert(allDocumentsToInsert); // Insert all collected documents
 
-    if (insertError) {
-      console.error('Error inserting documents into Supabase:', insertError);
-      throw new Error(`Supabase insert failed: ${insertError.message}`);
-    } else {
-      console.log(
-        `Successfully inserted ${allDocumentsToInsert.length} documents into Supabase.`
-      );
-    }
+    // if (insertError) {
+    //   console.error('Error inserting documents into Supabase:', insertError);
+    //   throw new Error(`Supabase insert failed: ${insertError.message}`);
+    // } else {
+    //   console.log(
+    //     `Successfully inserted ${allDocumentsToInsert.length} documents into Supabase.`
+    //   );
+    // }
 
     console.log('--- Ingestion Complete! ---');
   } catch (error) {
